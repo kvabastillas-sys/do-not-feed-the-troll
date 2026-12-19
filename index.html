@@ -13,7 +13,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(circle at 10% 0,#ffd9ea 0,transparent 38%),radial-gradient(circle at 95% 8%,#eee5ff 0,transparent 34%),var(--bg);background-attachment:fixed;color:var(--ink);font:400 1.05rem/1.6 "Public Sans",system-ui,sans-serif}
 main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 4rem}
 h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .6rem}
-h1{font-size:clamp(2.4rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em;line-height:1.3;margin-top:.4rem}
 h2{font-size:1.7rem;font-weight:700}
 h3{font-size:1.15rem;font-weight:700}
 p{margin:0 0 1rem}
@@ -53,6 +53,12 @@ input[type=range]{width:100%;accent-color:var(--pink);height:2rem}
 .choices{display:grid;gap:.5rem;margin-top:1rem}
 .choices button{border-radius:1rem;text-align:left;background:var(--paper);color:var(--ink);border-color:var(--line)}
 .choices button:hover{border-color:var(--pink);background:var(--pinkbg);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:8px;background:linear-gradient(90deg,#ff4fa3,#ff9a3c,#ffd84a,#27c9d8,#8b4dd8);z-index:5}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(255,255,255,.95) 1.2px,transparent 2px) 0 0/34px 34px,radial-gradient(circle,rgba(217,44,128,.16) 1.2px,transparent 2px) 17px 17px/34px 34px}
+.nb{white-space:nowrap}
+.oh{display:inline-block;width:.6em;height:.6em;vertical-align:-.03em;overflow:visible}
+.bar i{background:linear-gradient(90deg,#27c9d8,#8b4dd8)}
+.bar.bad i{background:linear-gradient(90deg,#ff9a3c,#ff4fa3)}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .doodle{width:100%;height:auto;max-width:34rem;display:block;margin:0 auto 1rem}
 .doodle text{font-family:Caveat,cursive;font-size:26px;fill:#3a2145;stroke:none}
@@ -110,13 +116,13 @@ function card(i,full){const l=L[i],img=i===0?'<img src="kia.jpg" alt="" onerror=
 function bar(label,v,bad){return `<div class="meter"><div class="lab"><span>${label}</span><span>${v}%</span></div><div class="bar${bad?" bad":""}" role="img" aria-label="${label} ${v} percent"><i style="width:${v}%"></i></div></div>`}
 const DOODLE=`<svg class="doodle" viewBox="0 0 600 210" role="img" aria-label="Doodles of a megaphone, a speech bubble with a heart, and flowers" fill="none" stroke="#3a2145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><g id="fl"><circle cy="-14" r="9" fill="#ffd3e6"/><circle cy="-14" r="9" fill="#ffd3e6" transform="rotate(72)"/><circle cy="-14" r="9" fill="#ffd3e6" transform="rotate(144)"/><circle cy="-14" r="9" fill="#ffd3e6" transform="rotate(216)"/><circle cy="-14" r="9" fill="#ffd3e6" transform="rotate(288)"/><circle r="6" fill="#ffe08a"/></g></defs>
 <path d="M60 146v54M60 176q-16-4-18-16 14 0 18 16"/><use href="#fl" x="60" y="128"/><use href="#fl" transform="translate(40 52) scale(.7)"/>
-<g transform="translate(-40 0)"><path d="M215 90l62-30v82l-62-30z" fill="#ffe08a"/><rect x="190" y="90" width="27" height="24" rx="6" fill="#ffd3e6"/><path d="M203 114l8 26"/><path d="M292 88q14 14 0 28M306 76q26 26 0 52" stroke="#d92c80"/></g>
+<g transform="translate(-40 0)"><path d="M215 90l62-30v82l-62-30z" fill="#ffe08a"/><rect x="190" y="90" width="27" height="24" rx="6" fill="#ffd3e6"/><path d="M203 114l8 26"/><path d="M292 88q14 14 0 28M306 76q26 26 0 52" stroke="#27c9d8"/></g>
 <path d="M356 40h118a16 16 0 0 1 16 16v50a16 16 0 0 1-16 16h-62l-22 22v-22h-34a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16z" fill="#fff"/><path d="M415 104c-22-14-22-34-8-34 5 0 8 3 8 7 0-4 3-7 8-7 14 0 14 20-8 34z" fill="#ec4e8f"/>
 <path d="M545 166v34M545 186q-16-4-18-16 14 0 18 16"/><use href="#fl" x="545" y="150"/><use href="#fl" transform="translate(568 78) scale(.7)"/>
 <path d="M300 18v16M292 26h16M130 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM510 38l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM590 130v10M585 135h10" stroke="#d92c80"/>
 <text x="185" y="192" text-anchor="middle">speak up</text><text x="415" y="198" text-anchor="middle">stronger together</text></svg>`;
 function intro(){$.innerHTML=`${DOODLE}<span class="tag">Interactive prototype · one scene, five endings</span>
-<h1>Do Not Feed the Troll?</h1>
+<h1 aria-label="Do Not Feed the Troll?">Do Not Feed the <span class="nb">Tr<svg class="oh" viewBox="0 0 100 100" aria-hidden="true" stroke="#3a2145" stroke-width="4" stroke-linejoin="round"><path d="M10.9 41.7L-15.8 20.7L17.6 26.5z" fill="#8b4dd8"/><path d="M16.8 27.6L-9.7 -11.9L28.8 16.1z" fill="#ff9a3c"/><path d="M27.6 16.8L14.0 -39.0L43.1 10.6z" fill="#27c9d8"/><path d="M41.7 10.9L50.0 -52.0L58.3 10.9z" fill="#ff4fa3"/><path d="M56.9 10.6L86.0 -39.0L72.4 16.8z" fill="#ffd84a"/><path d="M71.2 16.1L109.7 -11.9L83.2 27.6z" fill="#27c9d8"/><path d="M82.4 26.5L115.8 20.7L89.1 41.7z" fill="#8b4dd8"/><circle cx="50" cy="50" r="36" fill="none" stroke-width="21"/></svg>ll?</span></h1>
 <p>An interactive story about visibility, silence, and who carries the risk when a woman speaks up online.</p>
 <p>You are Kia, a fictional second-year student. Something happened on campus, and you have decided to post about it. Before you post, you decide how visible you want to be. Then you find out what happens in the comments.</p>
 <p><b>Who this is for:</b> students who post about gender issues, and the friends and classmates who advise them.</p>
