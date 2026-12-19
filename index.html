@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Not Feed the Troll? An interactive story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef5;--paper:#fbfbfe;--ink:#1b2033;--mute:#69708a;--line:#d3d7e5;--pink:#d93d78;--teal:#17757d;--tealbg:#e3f2f2;--pinkbg:#fbe6ee}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 "Public Sans",system-ui,sans-serif}
+main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .6rem}
+h1{font-size:clamp(2.4rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.7rem;font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0 0 1rem}
+.small{font-size:.9rem;color:var(--mute)}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;background:var(--ink);color:#fff;border-radius:2rem;padding:.15rem .8rem;margin-bottom:1rem}
+.note{border-left:4px solid var(--pink);background:var(--pinkbg);padding:.7rem 1rem;border-radius:0 .5rem .5rem 0;font-size:.95rem;margin:1.2rem 0}
+button{font:600 1rem "Public Sans",sans-serif;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:.6rem;padding:.7rem 1.2rem;margin:.2rem 0}
+button.alt{background:transparent;color:var(--ink)}
+button:hover{background:var(--pink);border-color:var(--pink);color:#fff}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.post{display:flex;gap:.8rem;background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:1rem 0}
+.av{flex:none;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font:700 1rem "Bricolage Grotesque",sans-serif;color:#fff;transition:all .3s}
+.who{margin:0;font-weight:600;line-height:1.3}
+.meta{margin:0 0 .5rem;font-size:.85rem;color:var(--mute)}
+.body{margin:0}
+.dial{margin:1.5rem 0}
+.dial label{font:700 1.2rem "Bricolage Grotesque",sans-serif;display:block;margin-bottom:.5rem}
+input[type=range]{width:100%;accent-color:var(--pink);height:2rem}
+.ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);gap:.4rem}
+.ticks span{flex:1;text-align:center}
+.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}
+.tradeoff{display:grid;gap:.7rem;margin:1rem 0}
+@media(min-width:34rem){.tradeoff{grid-template-columns:1fr 1fr}}
+.gain,.risk{border-radius:.7rem;padding:.8rem 1rem;font-size:.95rem}
+.gain{background:var(--tealbg)}.risk{background:var(--pinkbg)}
+.gain b,.risk b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1rem}
+.meter{margin:.5rem 0}
+.meter div.lab{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.bar{height:.6rem;background:var(--line);border-radius:1rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .5s}
+.bar.bad i{background:var(--pink)}
+.cmt{border-left:4px solid var(--pink);background:var(--paper);padding:.6rem .9rem;margin:.6rem 0;border-radius:0 .6rem .6rem 0;font-size:.97rem}
+.cmt.ok{border-color:var(--teal)}
+.cmt small{display:block;color:var(--mute)}
+.dm{background:var(--ink);color:#fff;border-radius:1rem 1rem 1rem .2rem;padding:.8rem 1rem;margin:1.2rem 0;font-size:.97rem}
+.dm small{display:block;opacity:.7}
+.choices{display:grid;gap:.5rem;margin-top:1rem}
+.choices button{text-align:left;background:var(--paper);color:var(--ink);border-color:var(--line)}
+.choices button:hover{border-color:var(--pink);background:var(--pinkbg);color:var(--ink)}
+.theory{background:var(--tealbg);border-radius:.7rem;padding:.8rem 1rem;font-size:.95rem;margin:1.2rem 0}
+.refs{font-size:.9rem;color:var(--mute)}
+.refs p{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:.6rem}
+.step{font-size:.85rem;color:var(--mute);margin-bottom:.5rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<script>
+const L=[
+{name:"Kia Abastillas",sub:"2nd-year, College of Arts · public profile",av:"KA",bg:"#d93d78",radius:"50%",reach:90,risk:90,
+ gain:"People see a real person, so they can find you and say “me too.” Those who know you are more likely to believe you.",
+ risk:"Your name, face and section are searchable. Anyone can find you, online and offline.",
+ line:"Because your name and face were public, the replies followed you into your other accounts.",
+ cm:[["Of course she would say this. Look at what she usually posts.",0],["Attention-seeking. Delete this.",0],["Which college is this again? Which section?",0],["Same thing happened to me. Thank you for saying it out loud.",1]]},
+{name:"@kia.writes",sub:"Username only · no photo",av:"k",bg:"#5a4fa8",radius:"50%",reach:65,risk:55,
+ gain:"You speak in your own voice and keep a posting history people can follow.",
+ risk:"A username can still be traced through friends, old photos or writing style.",
+ line:"Because you used a username, some people still guessed who you were.",
+ cm:[["Where is the proof? Typical drama.",0],["Why are you making the school look bad?",0],["I believe you. I am sharing this with my org.",1],["This happened to my friend too.",1]]},
+{name:"@anon_student",sub:"New account · 0 followers",av:"?",bg:"#69708a",radius:"50%",reach:35,risk:25,
+ gain:"Hard to trace to you, so you are safer from retaliation.",
+ risk:"Fewer people share or trust the post. Your story can be dismissed as fake.",
+ line:"Because the account was anonymous, fewer attacks were personal, but fewer people shared your post.",
+ cm:[["No name, no credibility.",0],["Anyone can make an account and say anything.",0],["I have been too scared to say this. Me too.",1]]},
+{name:"Campus Gender Council",sub:"Posted by the council · your name is not on it",av:"CGC",bg:"#17757d",radius:".6rem",reach:50,risk:15,
+ gain:"The council carries the risk and brings the weight of an organization.",
+ risk:"You lose control of the wording. Others decide when and how your story is told.",
+ line:"Because the council posted it, the attacks hit the account instead of you, but you had no say in how it replied.",
+ cm:[["Why is the council getting political again?",0],["Handle this privately. Do not drag the school online.",0],["Thank you for posting this. Where can we send our own stories?",1],["Our org will repost this.",1]]}];
+const POST="Last week I tried to report a classmate’s harassment to Student Affairs. I was told to “think about his future.” Has this happened to you too? #BabaeAko";
+const C={
+silent:{t:"Stay silent",d:"Do not feed the troll.",v:-40,s:5,su:-10,a:0,
+ out:"The comments slow down. You stop posting for two weeks. Three people sent you private messages about their own stories, and you never replied. The thread now looks like you backed down.",
+ th:"Lumsden and Morgan (n.d.) argue that “do not feed the troll” quietly asks women to stay silent, which makes them complicit in the abuse aimed at them. Staying quiet looked safe here, but it cost you your voice."},
+block:{t:"Block and mute",d:"Remove them from your view.",v:-10,s:15,su:0,a:0,
+ out:"Your notifications go quiet and you can sleep. The comments are still public, though, and so is the post. You did all the work of protecting yourself, and nothing changed for the next student.",
+ th:"UN Women (2026) reports that most women who face online abuse block or delete the people involved, while very few report to platforms or authorities. The burden falls on the person targeted."},
+report:{t:"Report to the platform",d:"Use the report button.",v:0,s:5,su:5,a:10,
+ out:"You get an automatic reply: “We received your report.” Three days later, the comments are still there. A few were removed. The post kept circulating the whole time.",
+ th:"UN Women (2026) says platforms must respond to reports and that reporting should be easier and safer. A report button is only useful if someone acts on it."},
+reply:{t:"Reply and fight back",d:"Explain yourself in the comments.",v:15,s:-25,su:5,a:0,
+ out:"Your reply gets more views than the original post. New accounts jump in. Supporters appear too, but the attacks get louder and more personal. You are exhausted by morning.",
+ th:"Rhee and Eichhorn (2026) describe economies of visibility: platforms reward attention, including attention from attackers. More reach can also mean more vulnerability to harassment."},
+group:{t:"Take it to a group",d:"Message a student org and ask for help.",v:10,s:15,su:35,a:35,
+ out:"A student org drafts a statement with you. Together you share a list of support services and ask the university for a public response. It is slower than a viral post, and some comments continue. But you are no longer alone, and Student Affairs has to answer a group.",
+ th:"Rhee and Eichhorn (2026) note that hashtag activism has its full effect when it is linked to movement organizations. A campaign’s reach is not the same as support or institutional change."}};
+const $=document.getElementById("stage"),cl=n=>Math.max(5,Math.min(100,n));
+let lvl=1;
+function card(i,full){const l=L[i];return `<article class="post"><div class="av" style="background:${l.bg};border-radius:${l.radius}" aria-hidden="true">${l.av}</div><div><p class="who">${l.name}</p><p class="meta">${l.sub}</p><p class="body">${POST}</p></div></article>`}
+function bar(label,v,bad){return `<div class="meter"><div class="lab"><span>${label}</span><span>${v}%</span></div><div class="bar${bad?" bad":""}" role="img" aria-label="${label} ${v} percent"><i style="width:${v}%"></i></div></div>`}
+function intro(){$.innerHTML=`<span class="tag">Interactive prototype · one scene, five endings</span>
+<h1>Do Not Feed the Troll?</h1>
+<p>An interactive story about visibility, silence, and who carries the risk when a woman speaks up online.</p>
+<p>You are Kia, a fictional second-year student. Something happened on campus, and you have decided to post about it. Before you post, you decide how visible you want to be. Then you find out what happens in the comments.</p>
+<p><b>Who this is for:</b> students who post about gender issues, and the friends and classmates who advise them.</p>
+<div class="note">Content note: this story includes online harassment, shown as short text comments. There are no threats, no real accounts, and no real people.</div>
+<button id="go">Start the story</button>`;document.getElementById("go").onclick=s1}
+function s1(){$.innerHTML=`<p class="step">Scene 1 of 3 · Before you post</p>
+<h2>How visible do you want to be?</h2>
+<p>Your post is written. Move the dial and watch what changes.</p>
+<div id="pv"></div>
+<div class="dial"><label for="d">Visibility dial</label>
+<input id="d" type="range" min="0" max="3" step="1" value="${lvl}" aria-describedby="trade">
+<div class="ticks" aria-hidden="true"><span>Name and face</span><span>Username only</span><span>Anonymous</span><span>Behind the scenes</span></div></div>
+<div id="trade" class="tradeoff"></div>
+<div id="mt"></div>
+<button id="go">Post it</button>`;
+const d=document.getElementById("d");
+function up(){lvl=+d.value;const l=L[lvl];
+document.getElementById("pv").innerHTML=card(lvl);
+document.getElementById("trade").innerHTML=`<div class="gain"><b>What you gain</b>${l.gain}</div><div class="risk"><b>What you risk</b>${l.risk}</div>`;
+document.getElementById("mt").innerHTML=bar("How far your story can travel",l.reach)+bar("How exposed you are",l.risk>0?[90,55,25,15][lvl]:0,true)}
+d.oninput=up;up();document.getElementById("go").onclick=s2}
+function s2(){const l=L[lvl];
+$.innerHTML=`<p class="step">Scene 2 of 3 · Eight hours later</p>
+<h2>The comments arrive</h2>
+${card(lvl)}
+${l.cm.map(c=>`<div class="cmt${c[1]?" ok":""}"><small>${c[1]?"Supportive reply":"Reply"}</small>${c[0]}</div>`).join("")}
+<div class="dm"><small>Message from a friend</small>“Just ignore them. Do not feed the troll. It will blow over.”</div>
+<h2>What do you do?</h2>
+<div class="choices">${Object.keys(C).map(k=>`<button data-k="${k}"><b>${C[k].t}</b><br><span class="small">${C[k].d}</span></button>`).join("")}</div>`;
+$.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>s3(b.dataset.k))}
+function s3(k){const c=C[k],l=L[lvl];
+const v=cl(l.reach+c.v),s=cl(100-[90,55,25,15][lvl]+c.s),su=cl([30,30,20,45][lvl]+c.su),a=cl([10,10,10,25][lvl]+c.a);
+$.innerHTML=`<p class="step">Scene 3 of 3 · The next few days</p>
+<h2>You chose: ${c.t.toLowerCase()}</h2>
+<p>${c.out}</p>
+<p class="small">${l.line}</p>
+${bar("Your voice (can you keep speaking?)",v)}${bar("Your safety",s)}${bar("Support around you",su)}${bar("Change at the institution",a)}
+<div class="theory"><b>Why this happens.</b> ${c.th}</div>
+<button id="end">See what this story is saying</button> <button class="alt" id="back">Try another choice</button>`;
+document.getElementById("back").onclick=s2;document.getElementById("end").onclick=fin}
+function fin(){$.innerHTML=`<h2>What this story is saying</h2>
+<p>No setting on the dial is safe, and no reply fixes the problem alone. Staying quiet, going anonymous, or going public all cost something. The choices that helped most were the ones that shared the risk with other people and asked the institution to respond.</p>
+<p>Notice what the game never lets you do: end the trolling by yourself. That is the point. When the advice is “do not feed the troll,” the work of staying safe is handed to the person who was targeted.</p>
+<button id="re">Play again</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:2rem 0">
+<h3>Creator’s note</h3>
+<p><b>Issue and audience.</b> Women and gender-diverse students who speak about harassment online, and the friends who advise them to stay quiet. <b>Design choice from the readings.</b> The visibility dial comes from Rhee and Eichhorn (2026), who show that visibility is unevenly risky and that people should control how visible they are. The “do not feed the troll” friend comes from Lumsden and Morgan (n.d.). Outcomes and meters follow UN Women (2026), and the focus on institutions follows Wajcman and Young (2023). Kia, her post and all comments are fictional.</p>
+<h3>References</h3>
+<div class="refs">
+<p>Lumsden, K., &amp; Morgan, H. (n.d.). Cyber-trolling as symbolic violence: Deconstructing gendered abuse online.</p>
+<p>Rhee, H., &amp; Eichhorn, K. (2026, April 9). Digital feminism. In <i>Oxford research encyclopedia of gender and women’s history</i>. Oxford Academic.</p>
+<p>UN Women. (2026, November 23). <i>Technology-facilitated violence against women and girls: FAQs</i>. UN Women.</p>
+<p>Wajcman, J., &amp; Young, E. (2023). Feminism confronts AI: The gender relations of digitalisation. In J. Browne, S. Cave, E. Drage, &amp; K. McInerney (Eds.), <i>Feminist AI</i>. Oxford University Press.</p>
+</div>`;document.getElementById("re").onclick=intro;window.scrollTo(0,0)}
+intro();
+</script>
+</body>
+</html>
